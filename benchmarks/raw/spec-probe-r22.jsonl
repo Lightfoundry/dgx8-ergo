@@ -1,0 +1,4 @@
+{"tag": "r22_conf011", "kind": "prose", "tokens": 483, "tps": 34.66, "steps": 195, "tok_per_step": 2.48, "step_ms": 71.5, "acc_by_pos": [0.71, 0.43, 0.21, 0.1, 0.04]}
+{"tag": "r22_conf011", "kind": "prose", "tokens": 415, "tps": 33.53, "steps": 174, "tok_per_step": 2.39, "step_ms": 71.1, "acc_by_pos": [0.64, 0.39, 0.21, 0.1, 0.05]}
+{"tag": "r22_conf011", "kind": "code", "tokens": 1024, "tps": 56.8, "steps": 209, "tok_per_step": 4.9, "step_ms": 86.3, "acc_by_pos": [0.94, 0.87, 0.77, 0.71, 0.62]}
+{"tag": "r22_conf011", "kind": "prose+think", "tokens": 700, "tps": 35.09, "steps": 265, "tok_per_step": 2.64, "step_ms": 75.3, "acc_by_pos": [0.67, 0.42, 0.27, 0.17, 0.12]}

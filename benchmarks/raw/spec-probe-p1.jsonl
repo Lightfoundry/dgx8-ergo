@@ -1,0 +1,8 @@
+{"tag": "p1", "kind": "prose", "tokens": 496, "tps": 22.69, "steps": 191, "tok_per_step": 2.6, "step_ms": 114.4, "acc_by_pos": [0.71, 0.41, 0.26, 0.13, 0.08]}
+{"tag": "p1", "kind": "prose", "tokens": 490, "tps": 22.25, "steps": 192, "tok_per_step": 2.55, "step_ms": 114.7, "acc_by_pos": [0.67, 0.45, 0.24, 0.12, 0.06]}
+{"tag": "p1", "kind": "code", "tokens": 1024, "tps": 41.46, "steps": 208, "tok_per_step": 4.92, "step_ms": 118.7, "acc_by_pos": [0.93, 0.88, 0.79, 0.7, 0.63]}
+{"tag": "p1", "kind": "prose+think", "tokens": 700, "tps": 22.15, "steps": 273, "tok_per_step": 2.56, "step_ms": 115.8, "acc_by_pos": [0.64, 0.41, 0.26, 0.16, 0.1]}
+{"tag": "p1-after", "kind": "prose", "tokens": 358, "tps": 22.74, "steps": 138, "tok_per_step": 2.59, "step_ms": 114.1, "acc_by_pos": [0.65, 0.43, 0.28, 0.15, 0.08]}
+{"tag": "p1-after", "kind": "prose", "tokens": 512, "tps": 23.0, "steps": 195, "tok_per_step": 2.63, "step_ms": 114.1, "acc_by_pos": [0.71, 0.51, 0.26, 0.11, 0.04]}
+{"tag": "p1-after", "kind": "code", "tokens": 1024, "tps": 39.55, "steps": 219, "tok_per_step": 4.68, "step_ms": 118.2, "acc_by_pos": [0.91, 0.84, 0.74, 0.64, 0.57]}
+{"tag": "p1-after", "kind": "prose+think", "tokens": 700, "tps": 27.23, "steps": 220, "tok_per_step": 3.18, "step_ms": 116.8, "acc_by_pos": [0.76, 0.51, 0.39, 0.3, 0.24]}

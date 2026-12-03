@@ -39,13 +39,13 @@ def call(base, model, prompt, max_tokens, timeout=1800):
             "prompt_tokens": pt, "decode_tps": round(dec, 2) if dec else None, "chars": chars}
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--base", required=True); ap.add_argument("--model", default="deepseek-v4.1-flash")
+    ap = argparse.ArgumentParser(); ap.add_argument("--base", required=True); ap.add_argument("--model", default="ergo")
     ap.add_argument("--tag", required=True); ap.add_argument("--out", required=True); ap.add_argument("--long", action="store_true")
-    ap.add_argument("--quick", action="store_true", help="연결 시험: prose 1회 64토큰만")
+    ap.add_argument("--quick", action="store_true", help="Smoke test: 1 prose request (64 tokens)")
     a = ap.parse_args(); res = {"tag": a.tag, "base": a.base, "model": a.model, "started": time.strftime("%F %T")}
     if a.quick:
         res["quick"] = call(a.base, a.model, PROSE[0], 64); print(json.dumps(res["quick"])); json.dump(res, open(a.out, "w"), indent=1); return
-    call(a.base, a.model, PROSE[1], 64)  # 워밍 1회, 버림
+    call(a.base, a.model, PROSE[1], 64)  # Warmup (discarded)
     res["prose_c1"] = [call(a.base, a.model, PROSE[0], 512) for _ in range(3)]
     res["code_c1"] = [call(a.base, a.model, CODE, 4096) for _ in range(3)]
     res["prose_c8"] = []
