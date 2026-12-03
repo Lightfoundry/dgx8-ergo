@@ -1,0 +1,295 @@
+--- a/vllm/models/ergo/model.py
++++ b/vllm/models/ergo/model.py
+@@ -28,7 +28,10 @@
+     get_tensor_model_parallel_rank,
+     get_tensor_model_parallel_world_size,
+ )
+-from vllm.distributed.communication_op import tensor_model_parallel_all_gather
++from vllm.distributed.communication_op import (
++    tensor_model_parallel_all_gather,
++    tensor_model_parallel_all_reduce,
++)
+ from vllm.distributed.eplb.eplb_state import EplbState
+ from vllm.forward_context import get_forward_context, is_forward_context_available
+ from vllm.model_executor.layers.attention import Attention
+@@ -104,6 +107,7 @@
+     write_shard_padding_mask,
+ )
+ from vllm.transformers_utils.configs.ergo import ErgoConfig
++from vllm.triton_utils import tl, triton
+ from vllm.utils.math_utils import cdiv
+ from vllm.utils.torch_utils import direct_register_custom_op
+ 
+@@ -481,6 +485,79 @@
+ )
+ 
+ 
++@triton.jit
++def _ergo_fused_relu2_kernel(x_ptr, y_ptr, n_elements, BLOCK: tl.constexpr):
++    pid = tl.program_id(0).to(tl.int64)
++    offs = pid * BLOCK + tl.arange(0, BLOCK)
++    m = offs < n_elements
++    v = tl.load(x_ptr + offs, mask=m, other=0.0).to(tl.float32)
++    v = tl.maximum(v, 0.0)
++    tl.store(y_ptr + offs, (v * v).to(y_ptr.dtype.element_ty), mask=m)
++
++
++def _ergo_triton_relu2(x: torch.Tensor, out: torch.Tensor) -> torch.Tensor:
++    n = x.numel()
++    if n == 0:
++        return out
++    BLOCK = 1024
++    _ergo_fused_relu2_kernel[((n + BLOCK - 1) // BLOCK,)](
++        x, out, n, BLOCK=BLOCK, num_warps=4
++    )
++    return out
++
++
++_PARALLEL_MOE_STATE: dict[
++    tuple[torch.device, torch.dtype, int, int, int],
++    tuple[torch.cuda.Stream, torch.cuda.Event, torch.cuda.Event, torch.Tensor, torch.Tensor],
++] = {}
++_PARALLEL_MOE_LOGGED: set[torch.device] = set()
++
++
++def _get_parallel_moe_state(
++    device: torch.device,
++    dtype: torch.dtype,
++    hidden_size: int,
++    shared_inter_local: int,
++    max_m: int,
++):
++    key = (device, dtype, hidden_size, shared_inter_local, max_m)
++    st = _PARALLEL_MOE_STATE.get(key)
++    if st is None:
++        s_shared = torch.cuda.Stream(device=device)
++        ev_fork = torch.cuda.Event()
++        ev_join = torch.cuda.Event()
++        both_buf = torch.empty((2 * max_m, hidden_size), dtype=dtype, device=device)
++        act_buf = torch.empty((max_m, shared_inter_local), dtype=dtype, device=device)
++        # Pre-warm Triton ReLU² kernel before any CUDA Graph capture
++        _ergo_triton_relu2(act_buf[:1], act_buf[:1])
++        st = (s_shared, ev_fork, ev_join, both_buf, act_buf)
++        _PARALLEL_MOE_STATE[key] = st
++        if device not in _PARALLEL_MOE_LOGGED:
++            _PARALLEL_MOE_LOGGED.add(device)
++            print(
++                f"[ergo_opt.parallel_moe] ARMED 2-stream shared-expert overlap + zero-cat buffer "
++                f"(device={device}, dtype={dtype}, hidden={hidden_size}, shared_local={shared_inter_local}, max_m={max_m})",
++                flush=True,
++            )
++    return st
++
++
++def _ergo_parallel_moe_ar(x: torch.Tensor, layer_key: str) -> torch.Tensor:
++    layer = get_forward_context().no_compile_layers[layer_key]
++    return layer.forward_parallel_moe_ar(x)
++
++
++def _ergo_parallel_moe_ar_fake(x: torch.Tensor, layer_key: str) -> torch.Tensor:
++    return torch.empty((2 * x.shape[0], x.shape[1]), dtype=x.dtype, device=x.device)
++
++
++direct_register_custom_op(
++    op_name="ergo_parallel_moe_ar",
++    op_func=_ergo_parallel_moe_ar,
++    fake_impl=_ergo_parallel_moe_ar_fake,
++)
++
++
+ class ErgoMoEFeedForward(nn.Module):
+     """Sigmoid-routed ReLU² experts plus a tensor-parallel shared expert.
+     Each expert's output is RMS-normalized with its own scale before the
+@@ -525,14 +602,46 @@
+ 
+         # bf16-rounded router weights (rounded at load); the logits accumulate
+         # in fp32, which is exact for bf16 x bf16 products.
++        _router_experts = getattr(config, "_ergo_router_experts", num_experts)
+         self.gate_kernel = nn.Parameter(
+-            torch.empty(num_experts, hidden_size, dtype=torch.bfloat16),
++            torch.empty(_router_experts, hidden_size, dtype=torch.bfloat16),
+             requires_grad=False,
+         )
+         self.router_bias = nn.Parameter(
+-            torch.empty(num_experts, dtype=torch.float32), requires_grad=False
++            torch.empty(_router_experts, dtype=torch.float32), requires_grad=False
+         )
+         self.experts: MoERunner | DeepGemmMegaMoEExperts
++        # local patch (2026-12-02): with TP+EP and no MegaMoE, the shared
++        # expert and the routed experts each all-reduce over the TP group. Both
++        # are plain element-wise sums over ranks, so one all-reduce of the two
++        # tensors concatenated on the last dim gives the same values with one
++        # collective fewer per layer. Opt-in: ERGO_MERGE_SHARED_ROUTED_AR=1.
++        import os as _os
++
++        self.merge_shared_routed_reduce = (
++            _os.environ.get("ERGO_MERGE_SHARED_ROUTED_AR", "0") == "1"
++            and vllm_config.kernel_config.moe_backend != "deep_gemm_mega_moe"
++            and get_tensor_model_parallel_world_size() > 1
++            and not self.is_sequence_parallel
++        )
++        # local patch (2026-12-02): TP-sharded routed experts. Without
++        # expert parallelism every rank holds 1/tp of every expert (the
++        # intermediate dim is sharded), so the routed-expert work is the same
++        # on every rank whatever the routing; with EP the rank that holds most
++        # of a step's experts makes the others wait. Each rank's GEMM2 rows are
++        # then partial sums, so they are all-reduced before the per-expert
++        # RMSNorm (`_finalize_routes`) and the result needs no further reduce.
++        # Opt-in: ERGO_TP_EXPERTS=1 with --tensor-parallel-size > 1 and no
++        # --enable-expert-parallel.
++        self.tp_shard_experts = (
++            _os.environ.get("ERGO_TP_EXPERTS", "0") == "1"
++            and vllm_config.kernel_config.moe_backend != "deep_gemm_mega_moe"
++            and get_tensor_model_parallel_world_size() > 1
++            and not parallel_config.enable_expert_parallel
++            and not self.is_sequence_parallel
++        )
++        if self.tp_shard_experts:
++            self.merge_shared_routed_reduce = False
+         self.fuses_shared_expert = (
+             vllm_config.kernel_config.moe_backend == "deep_gemm_mega_moe"
+         )
+@@ -557,9 +666,15 @@
+                 router_logits_dtype=torch.float32,
+                 enable_eplb=enable_eplb,
+                 num_redundant_experts=self.n_redundant_experts,
++                reduce_results=not (
++                    self.merge_shared_routed_reduce or self.tp_shard_experts
++                ),
+             )
+             routed_experts = self.experts.routed_experts
+-            if routed_experts.moe_config.moe_parallel_config.tp_size > 1:
++            if (
++                routed_experts.moe_config.moe_parallel_config.tp_size > 1
++                and not self.tp_shard_experts
++            ):
+                 raise NotImplementedError(
+                     "Ergo applies per-expert output RMSNorm before the top-k "
+                     "sum, which requires full expert outputs on one rank. "
+@@ -600,8 +715,25 @@
+             bias=False,
+             quant_config=linear_quant_config,
+             prefix=f"{prefix}.shared_down_proj",
++            reduce_results=not self.merge_shared_routed_reduce,
+         )
+         self.shared_expert_output_norm = ErgoNormScale(hidden_size)
++        self.parallel_shared_max_m = int(
++            _os.environ.get("ERGO_PARALLEL_SHARED_MAX_M", "128")
++        )
++        self.parallel_shared_stream = (
++            _os.environ.get("ERGO_PARALLEL_SHARED_STREAM", "0") == "1"
++            and self.merge_shared_routed_reduce
++            and not self.tp_shard_experts
++            and not self.fuses_shared_expert
++            and not self.is_sequence_parallel
++        )
++        self._parallel_moe_key = f"{prefix}._parallel_moe"
++        if self.parallel_shared_stream:
++            static_forward_context = (
++                vllm_config.compilation_config.static_forward_context
++            )
++            static_forward_context[self._parallel_moe_key] = self
+ 
+     def _init_mega_moe_experts(
+         self, vllm_config: VllmConfig, config: ErgoConfig, prefix: str
+@@ -667,7 +799,23 @@
+             return list(range(self.n_physical_experts))
+         return expert_map.tolist()
+ 
++    def _ensure_parallel_moe_ready(self) -> None:
++        if not getattr(self, "parallel_shared_stream", False):
++            return
++        dev = self.gate_kernel.device
++        if dev.type != "cuda":
++            return
++        shared_local = self.shared_up_proj.output_size_per_partition
++        _get_parallel_moe_state(
++            dev,
++            self.gate_kernel.dtype,
++            self.gate_kernel.shape[1],
++            shared_local,
++            self.parallel_shared_max_m,
++        )
++
+     def process_weights_after_loading(self) -> None:
++        self._ensure_parallel_moe_ready()
+         if isinstance(self.experts, DeepGemmMegaMoEExperts):
+             return
+         quant_method = self.experts.routed_experts.quant_method
+@@ -692,6 +840,11 @@
+     ) -> None:
+         assert isinstance(self.experts, MoERunner)
+         routed_experts = self.experts.routed_experts
++        if self.tp_shard_experts:
++            assert unfinalized.route_major
++            unfinalized.gemm2_permuted = tensor_model_parallel_all_reduce(
++                unfinalized.gemm2_permuted
++            )
+         expert_rmsnorm_weighted_sum(
+             unfinalized,
+             routed_experts.expert_output_norm_scale,
+@@ -725,6 +878,42 @@
+         shared, _ = self.shared_down_proj(_relu2(up))
+         return shared
+ 
++    def forward_parallel_moe_ar(self, x: torch.Tensor) -> torch.Tensor:
++        num_tokens = x.shape[0]
++        if num_tokens == 0:
++            return torch.empty((0, x.shape[-1]), dtype=x.dtype, device=x.device)
++        max_m = self.parallel_shared_max_m
++        shared_local = self.shared_up_proj.output_size_per_partition
++        s_shared, ev_fork, ev_join, both_buf, act_buf = _get_parallel_moe_state(
++            x.device, x.dtype, x.shape[-1], shared_local, max_m
++        )
++        if num_tokens <= max_m:
++            s_main = torch.cuda.current_stream(x.device)
++            b = both_buf[: 2 * num_tokens]
++            ev_fork.record(s_main)
++            with torch.cuda.stream(s_shared):
++                s_shared.wait_event(ev_fork)
++                up, _ = self.shared_up_proj(x)
++                act = _ergo_triton_relu2(up, act_buf[:num_tokens])
++                shared, _ = self.shared_down_proj(act)
++                b[num_tokens : 2 * num_tokens].copy_(shared)
++                ev_join.record(s_shared)
++            router_logits = torch.mm(
++                x, self.gate_kernel.t(), out_dtype=torch.float32
++            )
++            routed = self.experts(hidden_states=x, router_logits=router_logits)
++            b[:num_tokens].copy_(routed)
++            s_main.wait_event(ev_join)
++            return tensor_model_parallel_all_reduce(b)
++        up, _ = self.shared_up_proj(x)
++        act = _ergo_triton_relu2(up, torch.empty_like(up))
++        shared, _ = self.shared_down_proj(act)
++        router_logits = torch.mm(
++            x, self.gate_kernel.t(), out_dtype=torch.float32
++        )
++        routed = self.experts(hidden_states=x, router_logits=router_logits)
++        return tensor_model_parallel_all_reduce(torch.cat((routed, shared), dim=0))
++
+     def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor | None]:
+         """The routed output and the shared expert's output before its norm,
+         which the block boundary applies, on the rows of `x` (a token shard
+@@ -732,6 +921,10 @@
+         and summed into the routed output; the second output is then None."""
+         if self.fuses_shared_expert:
+             return torch.ops.vllm.ergo_mega_moe(x, self.prefix), None
++        if self.parallel_shared_stream:
++            num_tokens = x.shape[0]
++            both = torch.ops.vllm.ergo_parallel_moe_ar(x, self._parallel_moe_key)
++            return both[:num_tokens], both[num_tokens:]
+         shared = self._shared_expert(x)
+         num_tokens = x.shape[0]
+         routed_input = sequence_parallel_chunk(x) if self.is_sequence_parallel else x
+@@ -739,6 +932,10 @@
+             routed_input, self.gate_kernel.t(), out_dtype=torch.float32
+         )
+         routed = self.experts(hidden_states=routed_input, router_logits=router_logits)
++        if self.merge_shared_routed_reduce:
++            assert routed.dtype == shared.dtype and routed.shape == shared.shape
++            both = tensor_model_parallel_all_reduce(torch.cat((routed, shared), dim=0))
++            return both[:num_tokens], both[num_tokens:]
+         if self.is_sequence_parallel:
+             routed = tensor_model_parallel_all_gather(routed, 0)[:num_tokens]
+         return routed, shared

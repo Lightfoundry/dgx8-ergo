@@ -1,0 +1,17 @@
+{
+  "_comment": "Copy to configs/node.local.json (git-ignored) on EACH node and edit. 192.0.2.x is a documentation range, not a usable address.",
+  "rank": 0,
+  "fabric_ip": "192.0.2.10",
+  "master_ip": "192.0.2.10",
+  "roce_hcas": "REPLACE_HCA_PORT1,REPLACE_HCA_PORT2",
+  "roce_gid_index": 3,
+  "bootstrap_ifname": "REPLACE_FABRIC_NETDEV",
+  "model_dir": "/var/tmp/models/Ergo",
+  "drafter_dir": "/var/tmp/models/Ergo-dspark",
+  "cache_dir": "/var/tmp/ergo-vllm-r22-cache",
+  "live_dir": "/var/tmp/ergo-patches/live",
+  "repo_dir": "/opt/dgx8-ergo",
+  "container_name": "vllm_ergo_r22",
+  "image": null,
+  "pre_command": null
+}

@@ -1,0 +1,53 @@
+{
+ "korean": {
+  "content": "대한민국의 수도는 서울특별시입니다. 서울을 흐르는 강은 한강입니다.",
+  "usage": {
+   "prompt_tokens": 74,
+   "total_tokens": 160,
+   "completion_tokens": 86,
+   "completion_tokens_details": {
+    "reasoning_tokens": 64
+   }
+  },
+  "sec": 2.15
+ },
+ "tool": {
+  "tool_calls": [
+   {
+    "id": "call_874c22dcd5da4f6997442c55",
+    "type": "function",
+    "function": {
+     "name": "get_weather",
+     "arguments": "{\"city\": \"Hanoi\", \"unit\": \"c\"}"
+    }
+   }
+  ],
+  "finish": "tool_calls",
+  "sec": 2.69
+ },
+ "nothink": {
+  "content": "OK",
+  "reasoning": null,
+  "usage": {
+   "prompt_tokens": 54,
+   "total_tokens": 56,
+   "completion_tokens": 2,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "sec": 0.38
+ },
+ "long": {
+  "content": "PLUM-4471",
+  "usage": {
+   "prompt_tokens": 104753,
+   "total_tokens": 104817,
+   "completion_tokens": 64,
+   "completion_tokens_details": {
+    "reasoning_tokens": 55
+   }
+  },
+  "sec": 67.11
+ }
+}

@@ -1,0 +1,19 @@
+config,date,workload,metric,value,unit,notes,raw
+r22,2026-12-03,prose C1 (512 tok x3),median decode,35.07,tok/s,"35.36/35.07/35.02; temp 0; thinking off",raw/bench-r22.json
+r22,2026-12-03,code C1 (4096 tok x3),median decode,59.50,tok/s,"59.50/59.85/59.50",raw/bench-r22.json
+r22,2026-12-03,prose C8 (256 tok x2 batches),aggregate,90.16,tok/s,end-to-end,raw/bench-r22.json
+r22,2026-12-03,prefill 170936 tok,input rate,1558.9,tok/s,TTFT 109.65 s; cold,raw/bench-r22.json
+r22,2026-12-03,8-essay prose C1 run 1,median decode,32.87,tok/s,range 30.39-35.08; 2.38 tok/step; 72.3 ms/step,raw/prose8-r22-conf011.json
+r22,2026-12-03,8-essay prose C1 run 2,median decode,33.91,tok/s,range 31.48-35.01; 2.46 tok/step; 72.9 ms/step,raw/prose8-r22-conf011-run2.json
+r22,2026-12-03,concurrency C1,aggregate,34.61,tok/s,,raw/concurrency-r22.json
+r22,2026-12-03,concurrency C2,aggregate,47.90,tok/s,per-stream median 24.59,raw/concurrency-r22.json
+r22,2026-12-03,concurrency C4,aggregate,69.07,tok/s,per-stream median 18.05,raw/concurrency-r22.json
+r22,2026-12-03,concurrency C8,aggregate,91.17,tok/s,per-stream median 12.27,raw/concurrency-r22.json
+r22,2026-12-03,concurrency C12,aggregate,103.52,tok/s,per-stream median 9.49; TTFT max 0.785 s,raw/concurrency-r22.json
+r22,2026-12-03,prefill 518031 tok,input rate,1264.5,tok/s,TTFT 409.69 s; needle recalled,raw/prefill-ctx-r22-1m.json
+r22,2026-12-03,prefill 1004200 tok,input rate,1013.2,tok/s,TTFT 991.13 s; needle recalled,raw/prefill-ctx-r22-1m.json
+r18,2026-12-03,Korean prose C1 (4 essays),median decode,24.61,tok/s,range 23.48-26.78; 1.65 tok/step; r18 = r22 with 8 slots,raw/extended-eval-r18.json
+r18,2026-12-03,English prose temp 0.6 (4 essays),median decode,34.78,tok/s,,raw/extended-eval-r18.json
+r18,2026-12-03,prefill 31487/127784/518020/875085/1004215 tok,input rate,1722.4/1601.9/1267.8/1075.1/1017.6,tok/s,needle recalled at every length,raw/prefill-ctx-r18-1m.json
+r16,2026-12-03,prose C1,median decode,35.65,tok/s,4 draft tokens + HotRep-40-v2; code 56.43; C8 98.32,raw/bench-r16.json
+p1,2026-12-02,prose C1,median decode,23.00,tok/s,stock Marlin path + DSpark; code 45.33; C8 52.59; 524K context,raw/bench-p1.json

@@ -1,0 +1,66 @@
+{
+  "tag": "r22_mns12_conf011",
+  "waves": [
+    {
+      "concurrency": 1,
+      "ok": 1,
+      "total_tokens": 478,
+      "wall_s": 13.81,
+      "aggregate_tps": 34.61,
+      "per_stream_median_tps": 35.06,
+      "ttft_median_s": 0.178,
+      "ttft_max_s": 0.178
+    },
+    {
+      "concurrency": 2,
+      "ok": 2,
+      "total_tokens": 768,
+      "wall_s": 16.03,
+      "aggregate_tps": 47.9,
+      "per_stream_median_tps": 24.59,
+      "ttft_median_s": 0.183,
+      "ttft_max_s": 0.183
+    },
+    {
+      "concurrency": 4,
+      "ok": 4,
+      "total_tokens": 1280,
+      "wall_s": 18.53,
+      "aggregate_tps": 69.07,
+      "per_stream_median_tps": 18.05,
+      "ttft_median_s": 0.196,
+      "ttft_max_s": 0.427
+    },
+    {
+      "concurrency": 8,
+      "ok": 8,
+      "total_tokens": 2048,
+      "wall_s": 22.46,
+      "aggregate_tps": 91.17,
+      "per_stream_median_tps": 12.27,
+      "ttft_median_s": 0.296,
+      "ttft_max_s": 0.297
+    },
+    {
+      "concurrency": 12,
+      "ok": 12,
+      "total_tokens": 3072,
+      "wall_s": 29.68,
+      "aggregate_tps": 103.52,
+      "per_stream_median_tps": 9.49,
+      "ttft_median_s": 0.784,
+      "ttft_max_s": 0.785
+    }
+  ],
+  "recovery_c1": {
+    "concurrency": 1,
+    "ok": 1,
+    "total_tokens": 458,
+    "wall_s": 13.15,
+    "aggregate_tps": 34.83,
+    "per_stream_median_tps": 35.12,
+    "ttft_median_s": 0.108,
+    "ttft_max_s": 0.108,
+    "phase": "post_c12_recovery_c1"
+  }
+}

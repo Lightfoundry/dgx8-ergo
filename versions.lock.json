@@ -1,0 +1,34 @@
+{
+  "config": "r22",
+  "measured": "2026-12-03",
+  "image": {
+    "tag": "vllm/vllm-openai:amazon-fmr-ergo",
+    "repo_digest": "vllm/vllm-openai@sha256:ce9a16ef7397842efaaaed5eaf41ac81a8c7eda3514bee23ebd9f8ffbe36b40b",
+    "image_id": "sha256:6929924182c9fd9dc4037ba5411de755ad8e5225bb449df80e24610c036129e0",
+    "platform": "linux/arm64",
+    "python": "3.14"
+  },
+  "model": {
+    "repo": "Amazon-FMR/Ergo",
+    "revision": "5700ec7df58ec686f71aff5705e640c03aa530f9",
+    "format": "MXFP4",
+    "size_gb_decimal": 626.1,
+    "files": 77
+  },
+  "drafter": {
+    "repo": "Amazon-FMR/Ergo-dspark",
+    "revision": "dd6ea892381880c614a3b6167efb37ebd6dc781f",
+    "size_gb_decimal": 6.5
+  },
+  "original_model_py_md5": "62515ae3ecc4fef4d0370574699ec47e",
+  "sha256": {
+    "patches/vllm/models/ergo/model.py": "a4dd97c204e2745d85034b0d0e511621e2d565bcc2a1f9e96dc3a67e74578076",
+    "patches/ergo_opt/dspark_fast.py": "febc044d5962751fafb2e69563f60ae65266c3371ab04b774730b4ae4ea32e82",
+    "patches/ergo_opt/fast_moe.py": "df80e3c11759207e590c5316a7ffb37e72db9a38e5b2d4b69ac52a9a7d1b53f7",
+    "patches/ergo_opt/roce_comm.py": "5280ae97d6cb15adbb1b4f20c7b6a14ae116d027d8c9a64a543680a35fe6e8fa",
+    "patches/ergo_opt/sitecustomize.py": "492198a2b475a62d14fb27c29775f3f14bc7ac3d58afcbbbac1c4ae1621c0099",
+    "patches/ergo_opt/verify_cap.py": "178b7d027a217dee116bfd55f4c73306b3b4381dfce7c3a4ae68e344ac5fb161",
+    "configs/hotrep/expert_hotrep_32_v2.pt": "2685eef80056e0a7839affb58d03c0899dc18fc5ae477616cb9c2d06a3a30783",
+    "configs/hotrep/expert_hotrep_40_v2.pt": "d9a630b0fdb5f5ae8bd10dbfa886753ad656a85e6ea5dccaf2a3e9eb1067229b"
+  }
+}

@@ -1,0 +1,52 @@
+[
+ {
+  "tag": "r18_1m",
+  "lines": 1340,
+  "prompt_tokens": 31487,
+  "ttft_s": 18.28,
+  "prefill_tps": 1722.4,
+  "answer": "PLUM-9888",
+  "expected": "PLUM-9888",
+  "ok": true
+ },
+ {
+  "tag": "r18_1m",
+  "lines": 5300,
+  "prompt_tokens": 127784,
+  "ttft_s": 79.77,
+  "prefill_tps": 1601.9,
+  "answer": "PLUM-9907",
+  "expected": "PLUM-9907",
+  "ok": true
+ },
+ {
+  "tag": "r18_1m",
+  "lines": 20900,
+  "prompt_tokens": 518020,
+  "ttft_s": 408.59,
+  "prefill_tps": 1267.8,
+  "answer": "PLUM-9987",
+  "expected": "PLUM-9987",
+  "ok": true
+ },
+ {
+  "tag": "r18_1m",
+  "lines": 35000,
+  "prompt_tokens": 875085,
+  "ttft_s": 813.96,
+  "prefill_tps": 1075.1,
+  "answer": "PLUM-1396",
+  "expected": "PLUM-1396",
+  "ok": true
+ },
+ {
+  "tag": "r18_1m",
+  "lines": 40100,
+  "prompt_tokens": 1004215,
+  "ttft_s": 986.87,
+  "prefill_tps": 1017.6,
+  "answer": "PLUM-2210",
+  "expected": "PLUM-2210",
+  "ok": true
+ }
+]

@@ -1,0 +1,20 @@
+dgx8-ergo — serving recipe for Amazon Ergo on eight DGX Spark (GB10) nodes.
+
+1. patches/vllm/models/ergo/model.py is a modified copy of
+   vllm/models/ergo/model.py from the vLLM project, as shipped in the image
+   vllm/vllm-openai:amazon-fmr-ergo (original file MD5
+   62515ae3ecc4fef4d0370574699ec47e). Copyright contributors to the vLLM
+   project, Apache License 2.0 (licenses/LICENSE.vllm-Apache-2.0). Changes
+   made on 2026-12-02 and 2026-12-03 are listed in model.py.diff: merged
+   routed+shared all-reduce, contiguous merge buffer, optional TP-sharded
+   experts, and second-stream shared-expert overlap.
+
+2. patches/ergo_opt/ wraps and replaces functions of vLLM at import time and
+   calls the b12x and Humming libraries that are already present in that
+   image. Those libraries are not redistributed here.
+
+3. No model weights are included. Amazon Ergo and Ergo-dspark are distributed
+   by their publisher under their own license terms.
+
+Everything else in this repository is licensed under the GNU Affero General
+Public License v3.0 (LICENSE).

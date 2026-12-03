@@ -1,0 +1,69 @@
+{
+  "tag": "r16_specn4_pshared_wo_conf011",
+  "median_tps": 34.55,
+  "mean_tps": 34.86,
+  "weighted_tps": 34.74,
+  "min_tps": 32.0,
+  "max_tps": 37.22,
+  "steps": 1654,
+  "tok_per_step": 2.44,
+  "step_ms": 70.3,
+  "runs": [
+    {
+      "prompt": "Write a 400-word essay about the history of the ",
+      "completion_tokens": 512,
+      "ttft_s": 0.127,
+      "decode_s": 15.387,
+      "decode_tps": 33.27
+    },
+    {
+      "prompt": "Write a 400-word essay about how the Silk Road s",
+      "completion_tokens": 512,
+      "ttft_s": 0.357,
+      "decode_s": 15.165,
+      "decode_tps": 33.76
+    },
+    {
+      "prompt": "Write a 400-word essay about the invention of th",
+      "completion_tokens": 463,
+      "ttft_s": 0.345,
+      "decode_s": 12.458,
+      "decode_tps": 37.16
+    },
+    {
+      "prompt": "Write a 400-word essay about the history of cart",
+      "completion_tokens": 512,
+      "ttft_s": 0.356,
+      "decode_s": 13.967,
+      "decode_tps": 36.66
+    },
+    {
+      "prompt": "Write a 400-word essay about how railways change",
+      "completion_tokens": 512,
+      "ttft_s": 0.364,
+      "decode_s": 15.999,
+      "decode_tps": 32.0
+    },
+    {
+      "prompt": "Write a 400-word essay about the development of ",
+      "completion_tokens": 512,
+      "ttft_s": 0.347,
+      "decode_s": 13.755,
+      "decode_tps": 37.22
+    },
+    {
+      "prompt": "Write a 400-word essay about the history of the ",
+      "completion_tokens": 508,
+      "ttft_s": 0.367,
+      "decode_s": 14.371,
+      "decode_tps": 35.35
+    },
+    {
+      "prompt": "Write a 400-word essay about the origins of the ",
+      "completion_tokens": 510,
+      "ttft_s": 0.35,
+      "decode_s": 15.235,
+      "decode_tps": 33.47
+    }
+  ]
+}

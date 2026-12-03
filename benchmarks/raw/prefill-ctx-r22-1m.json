@@ -1,0 +1,22 @@
+[
+ {
+  "tag": "r22_1m",
+  "lines": 20900,
+  "prompt_tokens": 518031,
+  "ttft_s": 409.69,
+  "prefill_tps": 1264.5,
+  "answer": "PLUM-8068",
+  "expected": "PLUM-8068",
+  "ok": true
+ },
+ {
+  "tag": "r22_1m",
+  "lines": 40100,
+  "prompt_tokens": 1004200,
+  "ttft_s": 991.13,
+  "prefill_tps": 1013.2,
+  "answer": "PLUM-8478",
+  "expected": "PLUM-8478",
+  "ok": true
+ }
+]

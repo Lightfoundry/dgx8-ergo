@@ -1,0 +1,4 @@
+configs/node.local.json
+__pycache__/
+*.pyc
+.build/

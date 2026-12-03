@@ -1,0 +1,181 @@
+{
+  "tag": "r18_conf011",
+  "post_1m_en_temp0": {
+    "suite": "post_1m_en_temp0",
+    "temperature": 0.0,
+    "median_tps": 34.84,
+    "mean_tps": 34.84,
+    "min_tps": 34.53,
+    "max_tps": 35.14,
+    "steps": 370,
+    "tok_per_step": 2.51,
+    "step_ms": 72.0,
+    "acc_by_pos": [
+      0.697,
+      0.451,
+      0.224,
+      0.092,
+      0.046
+    ],
+    "runs": [
+      {
+        "completion_tokens": 437,
+        "ttft_s": 0.301,
+        "decode_s": 12.657,
+        "decode_tps": 34.53,
+        "sample_head": "# The Printing Press and the Rise of Literacy in Europe\n\nThe invention of the printing press in fifteenth-century Europe"
+      },
+      {
+        "completion_tokens": 492,
+        "ttft_s": 0.355,
+        "decode_s": 14.001,
+        "decode_tps": 35.14,
+        "sample_head": "**The Silk Road and the Making of Eurasian Trade**\n\nThe Silk Road was not a single road but a shifting network of overla"
+      }
+    ]
+  },
+  "korean_prose4_temp0": {
+    "suite": "korean_prose4_temp0",
+    "temperature": 0.0,
+    "median_tps": 24.61,
+    "mean_tps": 24.87,
+    "min_tps": 23.48,
+    "max_tps": 26.78,
+    "steps": 1243,
+    "tok_per_step": 1.65,
+    "step_ms": 66.4,
+    "acc_by_pos": [
+      0.415,
+      0.146,
+      0.052,
+      0.026,
+      0.01
+    ],
+    "runs": [
+      {
+        "completion_tokens": 512,
+        "ttft_s": 0.397,
+        "decode_s": 20.935,
+        "decode_tps": 24.46,
+        "sample_head": "인쇄술의 발명이 근대 유럽과 조선의 지식 보급 및 문해율에 미친 영향을 비교하는 논설문은 기술적 발명 자체보다 그것이 놓인 사회 구조와 지식의 언어를 함께 살펴야 한다. 유럽의 구텐베르크 활판인쇄술과 조선의 금속활자"
+      },
+      {
+        "completion_tokens": 512,
+        "ttft_s": 0.411,
+        "decode_s": 21.804,
+        "decode_tps": 23.48,
+        "sample_head": "# 실크로드 교역망과 동서 교류의 변화\n\n실크로드의 육상로와 해상로는 하나의 고정된 길이 아니라, 오아시스 도시·초원로·항구를 잇는 다중 교역망이었습니다. 기원전 2세기 한 무제의 서역 개척 이후 육상 교역이 활성화"
+      },
+      {
+        "completion_tokens": 512,
+        "ttft_s": 0.413,
+        "decode_s": 20.69,
+        "decode_tps": 24.75,
+        "sample_head": "# 증기기관·철도의 보급이 19세기 사회에 미친 영향\n\n## 1. 인과 구조의 개요\n\n증기기관과 철도는 **수송 비용·시간·예측 가능성을 동시에 바꾼 범용 기술**이었습니다. 그 영향은 단순한 이동 속도 향상에 그치"
+      },
+      {
+        "completion_tokens": 512,
+        "ttft_s": 0.396,
+        "decode_s": 19.118,
+        "decode_tps": 26.78,
+        "sample_head": "# 예방의학의 발전: 제너의 종두법에서 mRNA 백신까지\n\n## 1. 서론: 예방의학의 패러다임 전환\n\n예방의학의 역사는 **질병을 치료하는 것에서 질병 발생 자체를 막는 것으로** 의학적 사고가 전환된 과정이다. "
+      }
+    ]
+  },
+  "en_prose4_temp06": {
+    "suite": "en_prose4_temp06",
+    "temperature": 0.6,
+    "median_tps": 34.78,
+    "mean_tps": 34.96,
+    "min_tps": 33.56,
+    "max_tps": 36.72,
+    "steps": 713,
+    "tok_per_step": 2.58,
+    "step_ms": 73.8,
+    "acc_by_pos": [
+      0.698,
+      0.432,
+      0.254,
+      0.135,
+      0.059
+    ],
+    "runs": [
+      {
+        "completion_tokens": 451,
+        "ttft_s": 0.111,
+        "decode_s": 12.832,
+        "decode_tps": 35.15,
+        "sample_head": "The printing press, developed by Johannes Gutenberg in Mainz, Germany, around 1440, revolutionized the production of boo"
+      },
+      {
+        "completion_tokens": 469,
+        "ttft_s": 0.156,
+        "decode_s": 12.772,
+        "decode_tps": 36.72,
+        "sample_head": "The Silk Road was not a single road but a shifting network of overland and maritime routes linking China, Central Asia, "
+      },
+      {
+        "completion_tokens": 412,
+        "ttft_s": 0.359,
+        "decode_s": 12.276,
+        "decode_tps": 33.56,
+        "sample_head": "# The Steam Engine and the Rise of the First Factories\n\nThe invention of the steam engine stands as one of the most tran"
+      },
+      {
+        "completion_tokens": 506,
+        "ttft_s": 0.354,
+        "decode_s": 14.707,
+        "decode_tps": 34.41,
+        "sample_head": "The development of vaccines represents one of medicine’s most significant achievements, transforming humanity’s relation"
+      }
+    ]
+  },
+  "en_prose4_temp10": {
+    "suite": "en_prose4_temp10",
+    "temperature": 1.0,
+    "median_tps": 33.19,
+    "mean_tps": 34.05,
+    "min_tps": 31.95,
+    "max_tps": 37.87,
+    "steps": 814,
+    "tok_per_step": 2.48,
+    "step_ms": 73.1,
+    "acc_by_pos": [
+      0.678,
+      0.416,
+      0.221,
+      0.107,
+      0.055
+    ],
+    "runs": [
+      {
+        "completion_tokens": 512,
+        "ttft_s": 0.125,
+        "decode_s": 16.026,
+        "decode_tps": 31.95,
+        "sample_head": "# The Printing Press and the Rise of Literacy in Europe\n\nBefore the fifteenth century, books in Europe were copied by ha"
+      },
+      {
+        "completion_tokens": 501,
+        "ttft_s": 0.14,
+        "decode_s": 14.849,
+        "decode_tps": 33.74,
+        "sample_head": "**The Silk Road and the Making of China–Mediterranean Trade**\n\nThe Silk Road was not a single road but a shifting networ"
+      },
+      {
+        "completion_tokens": 490,
+        "ttft_s": 0.15,
+        "decode_s": 12.938,
+        "decode_tps": 37.87,
+        "sample_head": "**The Steam Engine and the Rise of the First Factories**\n\nThe invention of the steam engine was one of the most importan"
+      },
+      {
+        "completion_tokens": 512,
+        "ttft_s": 0.153,
+        "decode_s": 15.692,
+        "decode_tps": 32.63,
+        "sample_head": "Vaccines have transformed human health, turning once-feared diseases into preventable conditions. Their development refl"
+      }
+    ]
+  }
+}
