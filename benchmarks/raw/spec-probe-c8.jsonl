@@ -1,0 +1,4 @@
+{"tag": "c8-K5", "kind": "prose", "tokens": 420, "tps": 20.14, "steps": 163, "tok_per_step": 2.58, "step_ms": 127.9, "acc_by_pos": [0.69, 0.42, 0.28, 0.12, 0.07]}
+{"tag": "c8-K5", "kind": "prose", "tokens": 486, "tps": 20.03, "steps": 190, "tok_per_step": 2.56, "step_ms": 127.7, "acc_by_pos": [0.71, 0.42, 0.23, 0.13, 0.07]}
+{"tag": "c8-K5", "kind": "code", "tokens": 1024, "tps": 37.36, "steps": 208, "tok_per_step": 4.92, "step_ms": 131.8, "acc_by_pos": [0.95, 0.88, 0.8, 0.69, 0.61]}
+{"tag": "c8-K5", "kind": "prose+think", "tokens": 700, "tps": 21.04, "steps": 254, "tok_per_step": 2.76, "step_ms": 131.0, "acc_by_pos": [0.68, 0.43, 0.3, 0.21, 0.15]}

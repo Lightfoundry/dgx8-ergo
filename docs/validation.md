@@ -11,7 +11,7 @@ All numbers were taken on December 3, 2026 on the deployed stack: eight DGX Spar
 | Concurrency curve | `bench/ergo-concurrency-curve_v1.py` | 1/2/4/8/12 streams, then one stream again |
 | Long-context prefill | `bench/ergo-prefill-ctx_v1.py` | Synthetic document with one needle line, question at the end. Rate = prompt tokens ÷ TTFT, cold (no prefix-cache hit) |
 | Correctness probe | `bench/ergo-correctness_v1.py` | Korean answer, tool call, thinking off, 105K-token needle. 4 of 4 passed |
-| Speculation probe | `bench/ergo-spec-probe_v1.py` | Per-position DSpark acceptance, accepted tokens/step, and step latency via `/metrics` counter deltas (`spec-probe-p1.jsonl`, `spec-probe-r22.jsonl`) |
+| Speculation probe | `bench/ergo-spec-probe_v1.py` | Per-position DSpark acceptance, total tokens/step, and step latency via `/metrics` counter deltas (`spec-probe-c8.jsonl`, `spec-probe-p1.jsonl`, `spec-probe-r22.jsonl`) |
 | Korean, temperature > 0 | `bench/ergo-extended-eval_v1.py` | Run on `r18` (same stack, 8 slots), not on `r22` |
 
 Raw outputs are in `benchmarks/raw/`.

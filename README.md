@@ -19,13 +19,14 @@ All decode figures are streaming, `temperature=0`, thinking off, and exclude TTF
 
 ## Drafter vs. kernel/RDMA contribution
 
-At `~53B` active parameters (`4.25 bpw`), unspeculated 1-token decode is strictly memory-bandwidth bound on GB10 (`13.1 tok/s` on stock vLLM). Speculative decoding with the 5-token `Ergo-dspark` drafter supplies the token-per-step multiplier, while our kernel, RDMA, and expert-placement patches cut per-step latency by **37–40%**:
+At `~53B` active parameters (`4.25 bpw`), unspeculated 1-token decode is bound by per-node memory bandwidth, EP8 expert load imbalance, and 128 RoCE collectives per token (`13.1 tok/s` on stock vLLM). Speculative decoding with the 5-token `Ergo-dspark` drafter supplies the token-per-step multiplier, while our kernel, quantization, RDMA, and expert-placement patches cut per-step DSpark latency by **35–44%**:
 
-| Stage | Prose C1 | Code C1 | Step latency (prose / code) | Accepted tok/step (prose / code) |
+| Stage | Prose C1 | Code C1 | Step latency (prose / code) | Total tok/step (prose / code) |
 |---|---:|---:|---:|---:|
 | `b1` — Stock vLLM (Marlin + NCCL, no drafter) | 13.1 tok/s | 13.1 tok/s | ~76 ms / ~76 ms | 1.00 / 1.00 |
-| `p1` — Stock vLLM + 5-token DSpark + FP8 linear | 23.0 tok/s | 45.3 tok/s | 114.1 ms / 118.7 ms | 2.60 / 4.92 |
-| `r22` — Patched stack + 5-token DSpark (`MNS=12`) | **35.1 tok/s** | **59.5 tok/s** | **71.3 ms / 86.3 ms** | **2.44 / 4.90** |
+| `c8` — Stock vLLM + 5-token DSpark (no patches) | 19.2 tok/s | 37.4 tok/s | 127.8 ms / 131.8 ms | 2.57 / 4.92 |
+| `p1` — + Merged all-reduce + FP8 linear | 23.0 tok/s | 45.3 tok/s | 114.1 ms / 118.7 ms | 2.60 / 4.92 |
+| `r22` — Full patched stack + 5-token DSpark (`MNS=12`) | **35.1 tok/s** | **59.5 tok/s** | **71.3 ms / 86.3 ms** | **2.44 / 4.90** |
 | `r16` / `r21` — Variant peaks (`SPECN=4` / NVFP4 drafter) | **35.7 tok/s** (`r16`) | **60.0 tok/s** (`r21`) | **69.2 ms** (`r16`) / **85 ms** | 2.44 / 4.85 |
 
 Per-position DSpark acceptance rates on `r22` ([spec-probe-r22.jsonl](benchmarks/raw/spec-probe-r22.jsonl)):

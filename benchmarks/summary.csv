@@ -20,5 +20,6 @@ r18,2026-12-03,Korean prose C1 (4 essays),median decode,24.61,tok/s,range 23.48-
 r18,2026-12-03,English prose temp 0.6 (4 essays),median decode,34.78,tok/s,,raw/extended-eval-r18.json
 r18,2026-12-03,prefill 31487/127784/518020/875085/1004215 tok,input rate,1722.4/1601.9/1267.8/1075.1/1017.6,tok/s,needle recalled at every length,raw/prefill-ctx-r18-1m.json
 r16,2026-12-03,prose C1,median decode,35.65,tok/s,4 draft tokens + HotRep-40-v2; code 56.43; C8 98.32,raw/bench-r16.json
-p1,2026-12-02,prose C1 / code C1,median decode,23.00,tok/s,"stock Marlin + 5-tok DSpark; code 45.33 (4.92 tok/step, 118.7 ms/step); C8 52.59; 524K ctx",raw/bench-p1.json
+p1,2026-12-02,prose C1 / code C1,median decode,23.00,tok/s,"stock Marlin + 5-tok DSpark + merged AR + FP8 linear; code 45.33 (4.92 tok/step, 118.7 ms/step); C8 52.59; 524K ctx",raw/bench-p1.json
+c8,2026-12-02,code spec probe (1024 tok) / prose C1,decode & acceptance,37.36,tok/s,"stock Marlin + NCCL + 5-tok DSpark (no patches); 4.92 tok/step; 131.8 ms/step; prose C1 median 19.21 (bench-c8.json, code 4096-tok runs 38.44/22.11/36.56)",raw/spec-probe-c8.jsonl
 b1,2026-12-02,prose C1 / code C1 (no drafter),median decode,13.07,tok/s,"stock Marlin + NCCL without DSpark; code 13.06; C8 35.49",raw/bench-b1.json
